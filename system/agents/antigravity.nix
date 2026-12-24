@@ -24,11 +24,11 @@ in
       };
     };
 
-    # Bos ve salt-okunur: ajan kalici kanca veya MCP sunucusu birakamaz.
+    # Yalnizca kullanici duzeyi; projedeki .agents/hooks.json yine yuklenir.
     agyHooks = json "hooks" { };
     agyMcp = json "mcp" { mcpServers = { }; };
 
-    # Her acilista settings.json uzerine yazilir; "her zaman izin ver" sonraki oturuma tasinmaz.
+    # Her acilista settings.json uzerine yazilir. agy'nin config/ altinda tuttugu izinleri kapsamaz.
     agyBaseline = json "settings" {
       toolPermission = "request-review";
       allowNonWorkspaceAccess = false;

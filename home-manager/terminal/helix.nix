@@ -5,12 +5,17 @@
     enable = true;
     defaultEditor = true;
 
-    # hx bulundugu klasordeki .helix ayarini sormadan uygular; ajan klasorlerinde ev klasoru esas alinir.
+    # hx acildigi klasordeki .helix ayarini sormadan uygular; ajan klasorlerinde ev klasoru esas alinir.
     # Workspace trust iceren helix surumu gelince kaldirilir.
     package = pkgs.writeShellScriptBin "hx" ''
-      case "$(pwd -P)/" in
-        "$HOME"/Work/* | "$HOME"/NixTest/* | "$HOME"/Projects/*) set -- -w "$HOME" "$@" ;;
-      esac
+      for p in . "$@"; do
+        case "$(realpath -m -- "$p")/" in
+          "$HOME"/Work/* | "$HOME"/NixTest/* | "$HOME"/Projects/*)
+            set -- -w "$HOME" "$@"
+            break
+            ;;
+        esac
+      done
       exec ${pkgs.helix}/bin/hx "$@"
     '';
 

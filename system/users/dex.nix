@@ -33,7 +33,6 @@ in
     uid = 1000;
     group = "dex";
     description = "Main administrator user";
-    homeMode = "0700";
     extraGroups = [
       "networkmanager"
       "wheel"

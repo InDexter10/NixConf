@@ -51,6 +51,8 @@ let
           mount-cwd
           # setsid pencere boyutu degisimini bozar; TIOCSTI cekirdekte zaten kapali.
           no-new-session
+          # User namespace, cekirdek aciklarina giden yaygin yoldur. Kendi sandbox'ini kuran araclar calismaz.
+          (unsafe-add-raw-args "--disable-userns")
           (add-pkg-deps (commonTools ++ cfg.tools ++ [ pkgs.glibcLocales ]))
           (ro-bind "${pkgs.coreutils}/bin/env" "/usr/bin/env")
           (set-env "USER" user)
@@ -105,6 +107,9 @@ let
             defaultBranch = main
         '';
 
+      # Ajan /etc altindaki yonetici dosyasinin klasorunu degistiremez. Butun baglamalardan sonra gelmelidir.
+      lockRoot = jail.combinators.add-runtime "RUNTIME_ARGS+=(--remount-ro /)";
+
       # `~` ve gizli klasorlerde baslamaz: ajanin kendi ayarlari proje olarak acilirdi.
       mkCommand =
         {
@@ -129,7 +134,9 @@ let
             stateDirs ++ lib.optional limits.nix ".cache/nix"
           )}
           exec ${
-            lib.getExe (jail "${name}-${user}" package (common ++ [ (gitIdentity name) ] ++ permissions))
+            lib.getExe (
+              jail "${name}-${user}" package (common ++ [ (gitIdentity name) ] ++ permissions ++ [ lockRoot ])
+            )
           } "$@"
         '';
     in
